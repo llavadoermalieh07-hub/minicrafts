@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>MINICRAFT 2D - Laptop + Phone</title>
+<style>
+  body { margin:0; background:#000; font-family:Arial; text-align:center; color:white; overflow:hidden; touch-action:none; }
+  #game { background:#87CEEB; display:block; margin:auto; border:3px solid white; }
+  #hud { padding:8px; font-weight:bold; font-size:14px; }
+  #controls { display:flex; justify-content:center; align-items:center; gap:15px; margin-top:8px; }
+  #wheelWrap { width:110px; height:110px; border-radius:50%; background:#222; border:4px solid #fff; position:relative; }
+  #wheel { width:70px; height:70px; border-radius:50%; background:#ffcc00; position:absolute; left:20px; top:20px; display:flex; align-items:center; justify-content:center; font-size:28px; }
+  .btn { padding:12px 14px; font-size:14px; margin:4px; border-radius:10px; border:none; font-weight:bold; }
+</style>
+</head>
+<body>
+<div id="hud">⛏️ MINICRAFT 2D | 🪵 <span id="wood">0</span> | 🪨 <span id="stone">0</span> | <span id="time">☀️ DAY</span> | Block: <span id="cur">Wood</span></div>
+<canvas id="game" width="360" height="360"></canvas>
+
+<div id="controls">
+  <div id="wheelWrap"><div id="wheel">🎡</div><div style="position:absolute;bottom:-22px;width:100%;font-size:11px;">PHONE: MANIBELA</div></div>
+  <div>
+    <p style="font-size:12px;margin:2px;">LAPTOP: <b>W</b>=Forward <b>S</b>=Back <b>A</b>=Left <b>D</b>=Right <b>E</b>=Build</p>
+    <button class="btn" style="background:#8B4513;color:white;" onclick="setBlock('wood')">🪵 Wood (1)</button>
+    <button class="btn" style="background:gray;color:white;" onclick="setBlock('stone')">🪨 Stone (2)</button>
+    <button class="btn" style="background:green;color:white;" onclick="setBlock('grass')">🌿 Grass (3)</button>
+  </div>
+</div>
+
+<script>
+const c=document.getElementById('game'), ctx=c.getContext('2d');
+let wood=5, stone=5, selected='wood', dayTime=0, isNight=false;
+let player={x:160,y:150,w:20,h:20};
+let keys={}, moveDir=0, moveY=0, wheelAngle=0;
+let blocks=[];
+for(let x=0;x<12;x++){ for(let y=0;y<4;y++){ let type=y==0?'grass':'stone'; blocks.push({x:x*30,y:220+y*30,w:30,h:30,type:type}); } }
+blocks.push({x:60,y:190,w:30,h:30,type:'wood'});
+blocks.push({x:60,y:160,w:30,h:30,type:'grass'});
+
+function setBlock(t){ selected=t; document.getElementById('cur').innerText=t; }
+function draw(){
+  ctx.fillStyle=isNight?'#0b1026':'#87CEEB'; ctx.fillRect(0,0,360,360);
+  blocks.forEach(b=>{ ctx.fillStyle=b.type=='grass'?'#2ecc71':b.type=='wood'?'#8B4513':'#95a5a6'; ctx.fillRect(b.x,b.y,b.w,b.h); ctx.strokeStyle='#000'; ctx.strokeRect(b.x,b.y,b.w,b.h); });
+  // player
+  ctx.fillStyle='#ffcc00'; ctx.fillRect(player.x,player.y,player.w,player.h);
+  ctx.fillStyle='#000'; ctx.fillRect(player.x+4,player.y+4,4,4); ctx.fillRect(player.x+12,player.y+4,4,4);
+  // build preview - kung saan ka magbi-build pag pindot E
+  ctx.strokeStyle='yellow'; ctx.lineWidth=2; ctx.strokeRect(player.x+22,player.y,20,20);
+  if(isNight){ ctx.fillStyle='red'; ctx.fillRect(280,192,22,22); ctx.fillStyle='white'; ctx.font='12px Arial'; ctx.fillText('MONSTER!',170,40); }
+}
+function build(){
+  let bx=Math.floor((player.x+22)/30)*30, by=Math.floor(player.y/30)*30;
+  let exists=blocks.findIndex(b=>b.x==bx&&b.y==by);
+  if(exists==-1){ blocks.push({x:bx,y:by,w:30,h:30,type:selected}); }
+}
+function update(){
+  dayTime++; if(dayTime>600){ isNight=!isNight; dayTime=0; document.getElementById('time').innerText=isNight?'🌙 NIGHT':'☀️ DAY'; }
+  // LAPTOP CONTROLS - W A S D
+  let dx=0, dy=0;
+  if(keys['a']) dx=-3;
+  if(keys['d']) dx=3;
+  if(keys['w']) dy=-3; // W = MAGLAKAD PATAAS / FORWARD
+  if(keys['s']) dy=3;  // S = PAATRAS / PABABA
+  // PHONE MANIBELA
+  dx+=moveDir*3; dy+=moveY*3;
+  player.x+=dx; player.y+=dy;
+  if(player.x<0) player.x=0; if(player.x>340) player.x=340;
+  if(player.y<0) player.y=0; if(player.y>340) player.y=340;
+  draw(); requestAnimationFrame(update);
+}
+// KEYBOARD
+document.addEventListener('keydown',e=>{
+  let k=e.key.toLowerCase(); keys[k]=true;
+  if(k=='e') build(); // E = BUILD
+  if(k=='1') setBlock('wood'); if(k=='2') setBlock('stone'); if(k=='3') setBlock('grass');
+});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+// MANIBELA - PHONE
+const wrap=document.getElementById('wheelWrap'), wheel=document.getElementById('wheel');
+let dragging=false, startX=0, startY=0;
+function handleMove(e){
+  let x=(e.touches?e.touches[0].clientX:e.clientX), y=(e.touches?e.touches[0].clientY:e.clientY);
+  let dx=x-startX, dy=y-startY;
+  moveDir=dx>10?1:dx<-10?-1:0;
+  moveY=dy>10?1:dy<-10?-1:0;
+  wheelAngle+=moveDir*8; wheel.style.transform=`rotate(${wheelAngle}deg)`;
+  wheel.style.left=(20+Math.max(-15,Math.min(15,dx/2)))+'px';
+  wheel.style.top=(20+Math.max(-15,Math.min(15,dy/2)))+'px';
+}
+wrap.addEventListener('touchstart',e=>{ dragging=true; startX=e.touches[0].clientX; startY=e.touches[0].clientY; });
+wrap.addEventListener('touchmove',e=>{ if(dragging) handleMove(e); });
+wrap.addEventListener('touchend',()=>{ dragging=false; moveDir=0; moveY=0; wheel.style.left='20px'; wheel.style.top='20px'; });
+
+// TAP TO MINE
+c.addEventListener('click',e=>{
+  let r=c.getBoundingClientRect(); let mx=e.clientX-r.left, my=e.clientY-r.top;
+  let idx=blocks.findIndex(b=>mx>b.x&&mx<b.x+b.w&&my>b.y&&my<b.y+b.h);
+  if(idx>=0){ let t=blocks[idx].type; if(t=='wood') wood++; if(t=='stone') stone++; document.getElementById('wood').innerText=wood; document.getElementById('stone').innerText=stone; blocks.splice(idx,1); }
+});
+update();
+</script>
+</body>
+</html>
