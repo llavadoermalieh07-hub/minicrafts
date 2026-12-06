@@ -5,20 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MINICRAFT - Voxel Girl Adventure</title>
 <style>
-:root{--pink:#ff69b4;--dark:#172033}
-*{box-sizing:border-box}
-body{margin:0;background:#111827;color:#fff;font-family:Arial,sans-serif;text-align:center;min-height:100vh;overflow-x:hidden}
-#title{font-size:clamp(20px,4vw,30px);font-weight:900;color:var(--pink);text-shadow:2px 2px #fff;margin:7px 4px}
-#hud{background:var(--pink);padding:8px 6px;font-weight:bold;line-height:1.6}
-#game{display:block;width:min(100%,960px);height:auto;margin:0 auto;background:#87ceeb;border:4px solid var(--pink);touch-action:none}
-#controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:8px}
-#help{font-size:12px;margin:5px;line-height:1.5}
-.btn{padding:9px 12px;font-size:14px;margin:3px;border-radius:10px;border:2px solid #fff;font-weight:bold;cursor:pointer;color:#fff}
-#touchControls{display:flex;gap:6px;justify-content:center;align-items:center}
-#touchControls .btn{min-width:48px;min-height:44px;background:#344563;font-size:18px;touch-action:none}
-#actions{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
-#status{min-height:20px;font-size:12px;color:#ffe7f3}
-@media(max-width:600px){#game{border-width:2px}#help{font-size:11px}.btn{padding:8px 9px;font-size:12px}}
+:root{--pink:#ff69b4}*{box-sizing:border-box}body{margin:0;background:#111827;color:#fff;font-family:Arial,sans-serif;text-align:center;min-height:100vh;overflow-x:hidden}#title{font-size:clamp(20px,4vw,30px);font-weight:900;color:var(--pink);text-shadow:2px 2px #fff;margin:7px 4px}#hud{background:var(--pink);padding:8px 6px;font-weight:bold;line-height:1.6}#game{display:block;width:min(100%,960px);height:auto;margin:0 auto;background:#87ceeb;border:4px solid var(--pink);touch-action:none}#controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:8px}#help{font-size:12px;margin:5px;line-height:1.5}.btn{padding:9px 12px;font-size:14px;margin:3px;border-radius:10px;border:2px solid #fff;font-weight:bold;cursor:pointer;color:#fff}#touchControls{display:flex;gap:6px;justify-content:center;align-items:center}#touchControls .btn{min-width:48px;min-height:44px;background:#344563;font-size:18px;touch-action:none}#actions{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}#status{min-height:20px;font-size:12px;color:#ffe7f3}@media(max-width:600px){#game{border-width:2px}#help{font-size:11px}.btn{padding:8px 9px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -26,46 +13,33 @@ body{margin:0;background:#111827;color:#fff;font-family:Arial,sans-serif;text-al
 <div id="hud">🪵 Wood: <span id="wood">5</span> | 🪨 Stone: <span id="stone">5</span> | 💎 Diamond: <span id="diamond">0</span> | Block: <span id="cur">Pink</span> | <span id="time">☀️ DAY</span></div>
 <canvas id="game" width="960" height="540" aria-label="Voxel game world"></canvas>
 <div id="controls">
-  <div id="touchControls" aria-label="Movement controls">
-    <button class="btn" data-move="left" aria-label="Walk left">◀</button>
-    <button class="btn" data-move="right" aria-label="Walk right">▶</button>
-    <button class="btn" data-action="jump" aria-label="Jump">⬆</button>
-  </div>
+  <div id="touchControls" aria-label="Movement controls"><button class="btn" data-move="left" aria-label="Walk left">◀</button><button class="btn" data-move="right" aria-label="Walk right">▶</button><button class="btn" data-action="jump" aria-label="Jump">⬆</button></div>
   <div id="actions">
-    <button class="btn" style="background:#ff69b4" onclick="setBlock('pink')">💖 PINK</button>
-    <button class="btn" style="background:#5cb531" onclick="setBlock('grass')">🌿 GRASS</button>
-    <button class="btn" style="background:#8b4513" onclick="setBlock('wood')">🪵 WOOD</button>
-    <button class="btn" style="background:#777" onclick="setBlock('stone')">🪨 STONE</button>
-    <button class="btn" style="background:#00aaca" onclick="setBlock('diamond')">💎 DIAMOND</button>
-    <button class="btn" style="background:#d94b91" onclick="buildMode=true;message('Pindutin ang lupa para mag-build gamit ang hammer!')">🔨 BUILD</button>
-    <button class="btn" style="background:#8b5a2b" onclick="interact()">E: SIBAK</button>
+    <button class="btn" style="background:#ff69b4" onclick="setBlock('pink')">💖 PINK</button><button class="btn" style="background:#5cb531" onclick="setBlock('grass')">🌿 GRASS</button><button class="btn" style="background:#8b4513" onclick="setBlock('wood')">🪵 WOOD</button><button class="btn" style="background:#777" onclick="setBlock('stone')">🪨 STONE</button><button class="btn" style="background:#00aaca" onclick="setBlock('diamond')">💎 DIAMOND</button><button class="btn" style="background:#d94b91" onclick="startBuildMode()">🔨 BUILD</button><button class="btn" style="background:#8b5a2b" onclick="interact()">E: SIBAK</button>
   </div>
 </div>
-<p id="help">A/D o ◀ ▶ = lakad | W/⬆ = talon | E = sibak ng kalapit na puno | 🔨 BUILD o Space = mag-build | Click ang block = pukpok/mina<br>Malawak ang mundo—maglakad pakaliwa o pakanan para mag-explore. May chicken, dog, at cat!</p>
+<p id="help">A/D o ◀ ▶ = lakad | W/⬆ = talon | E = sibak ng kalapit na puno | 🔨 BUILD o Space = mag-build | Click ang block = pukpok/mina<br>Malawak na lupain para mag-explore at mag-build. May chicken, dog, at cat!</p>
 <div id="status" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=canvas.width,H=canvas.height,TILE=32,WORLD=3200,GROUND=448;
-let wood=5,stone=5,diamond=0,selected='pink',isNight=false,dayTime=0,hammerSwing=0,buildMode=false,cameraX=0;
+let wood=5,stone=5,diamond=0,selected='pink',isNight=false,dayTime=0,buildMode=false,cameraX=0;
+// Keep the original voxel girl and outfit; only her pose animates while walking and using tools.
 const player={x:150,y:GROUND-54,w:32,h:54,vx:0,vy:0,face:1,onGround:false,walk:0};
 const keys={};
 const blocks=[];
-// A broad, continuous landscape gives plenty of room to explore and build.
+// A wide grassland with layered dirt gives plenty of room to make buildings.
 for(let x=0;x<WORLD/TILE;x++){
   const top=GROUND+(x>29&&x<36?32:0);
   blocks.push({x:x*TILE,y:top,w:TILE,h:TILE,type:'grass',ground:true});
-  for(let row=1;row<4;row++)blocks.push({x:x*TILE,y:top+row*TILE,w:TILE,h:TILE,type:'dirt',ground:true});
+  for(let row=1;row<5;row++)blocks.push({x:x*TILE,y:top+row*TILE,w:TILE,h:TILE,type:'dirt',ground:true});
 }
-const trees=[{x:430,y:GROUND-96},{x:1040,y:GROUND-96},{x:1860,y:GROUND-96},{x:2680,y:GROUND-96}];
-const animals=[
- {x:330,y:GROUND-25,type:'chicken',color:'#fff4d6',dir:1,step:0},
- {x:720,y:GROUND-30,type:'dog',color:'#bd8551',dir:-1,step:0},
- {x:1280,y:GROUND-26,type:'cat',color:'#b8b8c5',dir:1,step:0},
- {x:2200,y:GROUND-25,type:'chicken',color:'#fff4d6',dir:-1,step:0},
- {x:2860,y:GROUND-30,type:'dog',color:'#bd8551',dir:1,step:0}
-];
-function message(text){document.getElementById('status').textContent=text;clearTimeout(message.timer);message.timer=setTimeout(()=>document.getElementById('status').textContent='',2400)}
+const trees=[{x:430,y:GROUND-96},{x:1040,y:GROUND-96},{x:1580,y:GROUND-96},{x:2180,y:GROUND-96},{x:2780,y:GROUND-96}];
+const flowers=[];for(let x=75;x<WORLD;x+=113)flowers.push({x,y:GROUND-8,color:['#ffdf55','#fff','#ff8eb7'][Math.floor(x/113)%3]});
+const animals=[{x:330,y:GROUND-25,type:'chicken',color:'#fff4d6',dir:1},{x:720,y:GROUND-30,type:'dog',color:'#bd8551',dir:-1},{x:1280,y:GROUND-26,type:'cat',color:'#b8b8c5',dir:1},{x:2200,y:GROUND-25,type:'chicken',color:'#fff4d6',dir:-1},{x:2860,y:GROUND-30,type:'dog',color:'#bd8551',dir:1}];
+let action=null;
+function message(text){const el=document.getElementById('status');el.textContent=text;clearTimeout(message.timer);message.timer=setTimeout(()=>el.textContent='',2400)}
 function setBlock(type){selected=type;document.getElementById('cur').textContent=type[0].toUpperCase()+type.slice(1)}
 function updateHud(){document.getElementById('wood').textContent=wood;document.getElementById('stone').textContent=stone;document.getElementById('diamond').textContent=diamond}
 function drawBlock(b){
@@ -84,21 +58,29 @@ function drawTree(t){
   ctx.strokeStyle='rgba(0,0,0,.25)';ctx.strokeRect(t.x+8,t.y+14,76,58)
 }
 function pixel(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function actionPose(){
+  if(!action)return 0;const p=Math.min(1,action.time/action.duration);
+  // Raise the hammer, then swing it down with a brief follow-through.
+  return p<.58?-1.15*Math.sin((p/.58)*Math.PI/2):-1.15*Math.cos(((p-.58)/.42)*Math.PI/2)
+}
 function drawGirl(){
   const {x,y,walk,face}=player;const step=player.onGround&&Math.abs(player.vx)>0.2?Math.sin(walk)*3:0;
+  const swing=actionPose(),lean=action?Math.sin(Math.min(1,action.time/action.duration)*Math.PI)*.07:0;
   ctx.save();if(face<0){ctx.translate(x*2+player.w,0);ctx.scale(-1,1)}
-  // Hair, face, pink visor and shirt; legs animate opposite each other while walking.
+  ctx.translate(x+16,y+28);ctx.rotate(lean);ctx.translate(-x-16,-y-28);
+  // Original girl design: brown hair, pink visor, pink outfit, and pink shoes.
   pixel(x+4,y+2,24,17,'#4a2f14');pixel(x+2,y+8,6,19,'#4a2f14');pixel(x+24,y+8,6,19,'#4a2f14');
   pixel(x+5,y+7,22,17,'#ffdbac');pixel(x+2,y+3,28,5,'#ff9ecf');pixel(x+8,y+13,4,3,'#222');pixel(x+20,y+13,4,3,'#222');pixel(x+13,y+19,7,3,'#e56b6b');
   pixel(x+2,y+26,28,16,'#ff69b4');pixel(x+5,y+29,4,11,'#fff');pixel(x+23,y+29,4,11,'#fff');
   pixel(x+3,y+41,10,7,'#ffdbac');pixel(x+19,y+41,10,7,'#ffdbac');
   pixel(x+4,y+47+step,9,7,'#ff1493');pixel(x+19,y+47-step,9,7,'#ff1493');pixel(x+3,y+52+step,11,3,'#fff');pixel(x+18,y+52-step,11,3,'#fff');
   pixel(x-3,y+28,5,14,'#ff1493');
-  ctx.save();ctx.translate(x+31,y+30);ctx.rotate(hammerSwing);pixel(-1,1,5,22,'#80502b');pixel(-10,-9,24,12,'#ff69b4');pixel(-10,-9,6,12,'#9aa5ad');ctx.restore();
+  // The arm and hammer pivot from her shoulder, so the build/chop motion reads as a real swing.
+  ctx.save();ctx.translate(x+28,y+32);ctx.rotate(swing);pixel(-1,0,7,13,'#ffdbac');pixel(2,9,5,22,'#80502b');pixel(-7,1,25,12,'#ff69b4');pixel(-7,1,6,12,'#9aa5ad');ctx.restore();
   ctx.restore();
 }
 function drawAnimal(a){
-  const x=a.x,y=a.y,flip=a.dir<0;ctx.save();if(flip){ctx.translate(2*x+36,0);ctx.scale(-1,1)}
+  const x=a.x,y=a.y;ctx.save();if(a.dir<0){ctx.translate(2*x+40,0);ctx.scale(-1,1)}
   if(a.type==='chicken'){
     pixel(x+7,y+6,21,15,'#fff4d6');pixel(x+24,y+3,11,11,'#fff4d6');pixel(x+30,y+7,3,3,'#222');pixel(x+34,y+9,6,4,'#ff9b35');pixel(x+27,y,5,5,'#e84848');pixel(x+11,y+20,3,7,'#df9b32');pixel(x+23,y+20,3,7,'#df9b32');
   }else{
@@ -106,67 +88,76 @@ function drawAnimal(a){
     if(a.type==='dog'){pixel(x+31,y+13,9,6,'#e8c99e');pixel(x+2,y+9,6,12,'#80502b')}
     else{pixel(x+24,y+2,4,5,'#e996a8');pixel(x+33,y+2,4,5,'#e996a8');pixel(x+33,y+15,3,2,'#e77991')}
     pixel(x+7,y+23,5,7,a.color);pixel(x+23,y+23,5,7,a.color);
-  }
-  ctx.restore()
+  }ctx.restore()
 }
+function drawFlower(f){ctx.fillStyle='#428b39';ctx.fillRect(f.x,GROUND-7,2,7);ctx.fillStyle=f.color;ctx.fillRect(f.x-3,GROUND-11,4,4);ctx.fillRect(f.x+2,GROUND-11,4,4);ctx.fillRect(f.x,GROUND-14,4,4);ctx.fillStyle='#ffd84d';ctx.fillRect(f.x,GROUND-10,3,3)}
 function draw(){
   ctx.fillStyle=isNight?'#101b38':'#87ceeb';ctx.fillRect(0,0,W,H);
   ctx.fillStyle=isNight?'#f0f0d0':'#ffeb3b';ctx.beginPath();ctx.arc(isNight?820:830,70,27,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=isNight?'#d9e3f4':'#fff';ctx.fillRect(95-cameraX*.12,72,80,17);ctx.fillRect(290-cameraX*.12,105,110,17);ctx.fillRect(640-cameraX*.12,65,90,17);
   ctx.save();ctx.translate(-cameraX,0);
-  // Distant green hills
   ctx.fillStyle=isNight?'#243c48':'#75c879';for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*480+180,GROUND+18,180,Math.PI,0);ctx.fill()}
   blocks.forEach(b=>{if(b.x-cameraX>-TILE&&b.x-cameraX<W+TILE)drawBlock(b)});
-  trees.forEach(t=>drawTree(t));animals.forEach(drawAnimal);drawGirl();
-  if(buildMode){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(Math.floor((player.x+player.w/2)/TILE)*TILE,GROUND-TILE,TILE,TILE);ctx.setLineDash([])}
+  flowers.forEach(f=>{if(f.x-cameraX>-10&&f.x-cameraX<W+10)drawFlower(f)});
+  trees.forEach(drawTree);animals.forEach(drawAnimal);drawGirl();
+  if(buildMode){const bx=Math.floor((player.x+player.w/2)/TILE)*TILE;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(bx,GROUND-TILE,TILE,TILE);ctx.setLineDash([])}
   ctx.restore();
-  if(hammerSwing>0){ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.fillText('POK!',Math.min(W-55,player.x-cameraX+45),player.y-8)}
+  if(action&&action.hit){ctx.fillStyle='#ffeb3b';ctx.font='bold 14px Arial';ctx.fillText('POK!',Math.min(W-55,player.x-cameraX+45),player.y-8)}
 }
-function nearbyTree(){return trees.find(t=>Math.abs((t.x+46)-(player.x+player.w/2))<92)}
-function interact(){
-  const tree=nearbyTree();hammerSwing=-0.75;
-  if(tree){trees.splice(trees.indexOf(tree),1);wood+=3;updateHud();message('Nasibak ang puno! +3 wood 🌳')}
-  else message('Lumapit sa puno at pindutin ang E para magsibak.')
-}
+function nearbyTree(){return trees.find(t=>Math.abs((t.x+46)-(player.x+player.w/2))<100)}
+function beginAction(type,data){if(action)return;action={type,data,time:0,duration:30,hit:false}}
+function startBuildMode(){buildMode=true;message('Pumili ng puwesto sa lupa para maglagay ng block. Gagalaw at pukpok muna ang character!')}
+function interact(){const tree=nearbyTree();if(!tree){message('Lumapit sa puno at pindutin ang E para magsibak.');return}beginAction('chop',tree)}
+function groundSurfaceAt(x){const col=Math.max(0,Math.min(WORLD/TILE-1,Math.floor(x/TILE)));const b=blocks.find(b=>b.ground&&b.x===col*TILE);return b?b.y:GROUND}
 function placeBlock(worldX,worldY){
-  const bx=Math.floor(worldX/TILE)*TILE,by=Math.floor(worldY/TILE)*TILE;
-  if(by>=GROUND||by<0||bx<0||bx>=WORLD){message('Pumili ng bakanteng puwesto sa itaas ng lupa.');return}
-  if(blocks.some(b=>!b.ground&&b.x===bx&&b.y===by)){message('May block na rito!');return}
+  const bx=Math.floor(worldX/TILE)*TILE,surface=groundSurfaceAt(worldX);let by=Math.floor(worldY/TILE)*TILE;
+  // Clicking the land places a block on its surface, like building on terrain in Minecraft.
+  if(by>=surface-TILE)by=surface-TILE;
+  if(by<0||bx<0||bx>=WORLD){message('Pumili ng bakanteng puwesto sa lupa.');return false}
+  if(blocks.some(b=>!b.ground&&b.x===bx&&b.y===by)){message('May block na rito!');return false}
+  if(Math.abs(bx+TILE/2-(player.x+player.w/2))>TILE*6){message('Lumapit sa lugar na pagtatayuan.');return false}
   const overlapsPlayer=bx<player.x+player.w&&bx+TILE>player.x&&by<player.y+player.h&&by+TILE>player.y;
-  if(overlapsPlayer){message('Hindi puwedeng mag-build sa kinatatayuan mo.');return}
-  if(selected==='wood'&&wood<=0||selected==='stone'&&stone<=0||selected==='diamond'&&diamond<=0){message('Kulang ang resources para sa block na ito.');return}
-  if(selected==='wood')wood--;if(selected==='stone')stone--;if(selected==='diamond')diamond--;
-  blocks.push({x:bx,y:by,w:TILE,h:TILE,type:selected});updateHud();hammerSwing=-0.65;message('Nakapag-build ka ng '+selected+' block!');
+  if(overlapsPlayer){message('Lumipat muna para hindi ka matamaan ng block.');return false}
+  if((selected==='wood'&&wood<=0)||(selected==='stone'&&stone<=0)||(selected==='diamond'&&diamond<=0)){message('Kulang ang resources para sa block na ito.');return false}
+  beginAction('build',{x:bx,y:by,type:selected});return true
 }
 function mineAt(worldX,worldY){
-  let idx=blocks.findIndex(b=>!b.ground&&worldX>=b.x&&worldX<b.x+TILE&&worldY>=b.y&&worldY<b.y+TILE);
-  if(idx<0){const t=trees.find(t=>worldX>=t.x&&worldX<t.x+92&&worldY>=t.y&&worldY<GROUND);if(t){trees.splice(trees.indexOf(t),1);wood+=3;updateHud();message('Pukpok! +3 wood');return}return}
-  const b=blocks[idx];blocks.splice(idx,1);if(b.type==='wood')wood++;if(b.type==='stone')stone++;if(b.type==='diamond')diamond++;updateHud();hammerSwing=-0.8;message('Nakuha ang '+b.type+' block!');
+  const idx=blocks.findIndex(b=>!b.ground&&worldX>=b.x&&worldX<b.x+TILE&&worldY>=b.y&&worldY<b.y+TILE);
+  if(idx>=0){const b=blocks[idx];if(Math.abs(b.x+TILE/2-(player.x+player.w/2))>TILE*5){message('Lumapit para mapukpok ang block.');return}beginAction('mine',b);return}
+  const tree=trees.find(t=>worldX>=t.x&&worldX<t.x+92&&worldY>=t.y&&worldY<GROUND);
+  if(tree&&Math.abs(trees.indexOf(tree)>=0?tree.x+46-player.x:0)<125){beginAction('chop',tree);return}
+  message('Lumapit at itapat ang click sa puno o block para pukpukin.')
+}
+function actionImpact(){
+  if(!action)return;action.hit=true;
+  if(action.type==='chop'){
+    const i=trees.indexOf(action.data);if(i>=0){trees.splice(i,1);wood+=3;updateHud();message('Nasibak ang puno! +3 wood 🌳')}
+  }else if(action.type==='build'){
+    const b=action.data;if(blocks.some(q=>!q.ground&&q.x===b.x&&q.y===b.y))return;
+    if(b.type==='wood')wood--;if(b.type==='stone')stone--;if(b.type==='diamond')diamond--;
+    blocks.push({x:b.x,y:b.y,w:TILE,h:TILE,type:b.type});updateHud();message('Naitayo ang '+b.type+' block! 🔨')
+  }else if(action.type==='mine'){
+    const i=blocks.indexOf(action.data);if(i>=0){const b=blocks[i];blocks.splice(i,1);if(b.type==='wood')wood++;if(b.type==='stone')stone++;if(b.type==='diamond')diamond++;updateHud();message('Nakuha ang '+b.type+' block!')}
+  }
 }
 function jump(){if(player.onGround){player.vy=-10;player.onGround=false}}
 function update(){
   dayTime++;if(dayTime>1200){isNight=!isNight;dayTime=0;document.getElementById('time').textContent=isNight?'🌙 NIGHT':'☀️ DAY'}
-  const left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright;player.vx=(right?1:0)-(left?1:0);player.vx*=3.2;
-  if(player.vx)player.face=Math.sign(player.vx);player.x=Math.max(0,Math.min(WORLD-player.w,player.x+player.vx));
-  if(Math.abs(player.vx)>0)player.walk+=0.18;
-  const oldBottom=player.y+player.h;player.vy=Math.min(player.vy+0.48,12);player.y+=player.vy;player.onGround=false;
-  let landing=GROUND;
-  const feetX1=player.x+4,feetX2=player.x+player.w-4;
+  const left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright;player.vx=((right?1:0)-(left?1:0))*3.2;
+  if(player.vx)player.face=Math.sign(player.vx);player.x=Math.max(0,Math.min(WORLD-player.w,player.x+player.vx));if(Math.abs(player.vx)>0)player.walk+=.18;
+  const oldBottom=player.y+player.h;player.vy=Math.min(player.vy+.48,12);player.y+=player.vy;player.onGround=false;
+  let landing=GROUND;const feetX1=player.x+4,feetX2=player.x+player.w-4;
   for(const b of blocks){if(feetX2>b.x&&feetX1<b.x+TILE&&oldBottom<=b.y+3&&player.y+player.h>=b.y&&b.y<landing)landing=b.y}
   if(player.y+player.h>=landing){player.y=landing-player.h;player.vy=0;player.onGround=true}
-  animals.forEach(a=>{a.step+=0.04;if(Math.random()<0.004)a.dir*=-1;a.x+=a.dir*0.35;if(a.x<20||a.x>WORLD-60)a.dir*=-1});
-  hammerSwing*=0.78;if(Math.abs(hammerSwing)<0.02)hammerSwing=0;
-  cameraX=Math.max(0,Math.min(WORLD-W,player.x+player.w/2-W/2));
-  draw();requestAnimationFrame(update)
+  animals.forEach(a=>{if(Math.random()<.004)a.dir*=-1;a.x+=a.dir*.35;if(a.x<20||a.x>WORLD-60)a.dir*=-1});
+  if(action){action.time++;if(!action.hit&&action.time>=Math.floor(action.duration*.58))actionImpact();if(action.time>=action.duration)action=null}
+  cameraX=Math.max(0,Math.min(WORLD-W,player.x+player.w/2-W/2));draw();requestAnimationFrame(update)
 }
 function pointFromEvent(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width+cameraX,y:(e.clientY-r.top)*H/r.height}}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=pointFromEvent(e);if(buildMode){placeBlock(p.x,p.y);buildMode=false}else{hammerSwing=-0.8;mineAt(p.x,p.y)}});
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e'&&!e.repeat)interact();if((k===' '||k==='b')&&!e.repeat){buildMode=true;message('Pindutin ang bakanteng puwesto para mag-build.')}if(k==='w'||k==='arrowup')jump()});
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=pointFromEvent(e);if(buildMode){buildMode=false;placeBlock(p.x,p.y)}else mineAt(p.x,p.y)});
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e'&&!e.repeat)interact();if((k===' '||k==='b')&&!e.repeat)startBuildMode();if(k==='w'||k==='arrowup')jump()});
 document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-document.querySelectorAll('[data-move]').forEach(button=>{
-  const dir=button.dataset.move==='left'?'a':'d';button.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;button.setPointerCapture(e.pointerId)});
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,()=>keys[dir]=false)
-});
+document.querySelectorAll('[data-move]').forEach(button=>{const dir=button.dataset.move==='left'?'a':'d';button.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;button.setPointerCapture(e.pointerId)});for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,()=>keys[dir]=false)});
 document.querySelector('[data-action="jump"]').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 updateHud();update();
 </script>
