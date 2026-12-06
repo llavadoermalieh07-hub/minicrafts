@@ -1,112 +1,174 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MINICRAFT - Voxel Girl + Hammer!</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MINICRAFT - Voxel Girl Adventure</title>
 <style>
-body{margin:0;background:#000;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
-#game{background:#87CEEB;display:block;margin:auto;border:4px solid #ff69b4;max-width:100%}
-#title{font-size:26px;font-weight:900;color:#ff69b4;text-shadow:2px 2px 0 #fff;margin:5px}
-#hud{background:#ff69b4;padding:8px;font-weight:bold;color:white}
-.btn{padding:12px;font-size:14px;margin:3px;border-radius:10px;border:3px solid #fff;font-weight:bold}
-#wheelWrap{width:100px;height:100px;border-radius:50%;background:#ff69b4;border:3px solid #fff;position:relative;margin:auto}
-#wheel{width:60px;height:60px;border-radius:50%;background:#fff;color:#ff69b4;position:absolute;left:20px;top:20px;font-size:26px;display:flex;align-items:center;justify-content:center}
+:root{--pink:#ff69b4;--dark:#172033}
+*{box-sizing:border-box}
+body{margin:0;background:#111827;color:#fff;font-family:Arial,sans-serif;text-align:center;min-height:100vh;overflow-x:hidden}
+#title{font-size:clamp(20px,4vw,30px);font-weight:900;color:var(--pink);text-shadow:2px 2px #fff;margin:7px 4px}
+#hud{background:var(--pink);padding:8px 6px;font-weight:bold;line-height:1.6}
+#game{display:block;width:min(100%,960px);height:auto;margin:0 auto;background:#87ceeb;border:4px solid var(--pink);touch-action:none}
+#controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:8px}
+#help{font-size:12px;margin:5px;line-height:1.5}
+.btn{padding:9px 12px;font-size:14px;margin:3px;border-radius:10px;border:2px solid #fff;font-weight:bold;cursor:pointer;color:#fff}
+#touchControls{display:flex;gap:6px;justify-content:center;align-items:center}
+#touchControls .btn{min-width:48px;min-height:44px;background:#344563;font-size:18px;touch-action:none}
+#actions{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#status{min-height:20px;font-size:12px;color:#ffe7f3}
+@media(max-width:600px){#game{border-width:2px}#help{font-size:11px}.btn{padding:8px 9px;font-size:12px}}
 </style>
 </head>
 <body>
-<div id="title">🎀 MINICRAFT - VOXEL GIRL 🔨</div>
-<div id="hud">🔨 HAMMER | 🪵 <span id="wood">5</span> 🪨 <span id="stone">5</span> 💎 <span id="diamond">0</span> | Block: <span id="cur">Pink</span> | <span id="time">☀️ DAY</span></div>
-<canvas id="game" width="600" height="400"></canvas>
-<div style="display:flex;justify-content:center;gap:15px;align-items:center;margin-top:5px">
-<div><div id="wheelWrap"><div id="wheel">🎡</div></div><div style="font-size:11px">MANIBELA</div></div>
-<div>
-<p style="font-size:11px">W A S D = Galaw | E = Build | Click Block = PUKPOK NG HAMMER!</p>
-<button class="btn" style="background:#ff69b4;color:white" onclick="setBlock('pink')">💖 PINK</button>
-<button class="btn" style="background:#5cb531" onclick="setBlock('grass')">🌿 GRASS</button>
-<button class="btn" style="background:#8B4513;color:white" onclick="setBlock('wood')">🪵 WOOD</button>
-<button class="btn" style="background:#00e5ff" onclick="setBlock('diamond')">💎 DIAMOND</button>
+<div id="title">🎀 MINICRAFT - VOXEL GIRL & FRIENDS 🐶</div>
+<div id="hud">🪵 Wood: <span id="wood">5</span> | 🪨 Stone: <span id="stone">5</span> | 💎 Diamond: <span id="diamond">0</span> | Block: <span id="cur">Pink</span> | <span id="time">☀️ DAY</span></div>
+<canvas id="game" width="960" height="540" aria-label="Voxel game world"></canvas>
+<div id="controls">
+  <div id="touchControls" aria-label="Movement controls">
+    <button class="btn" data-move="left" aria-label="Walk left">◀</button>
+    <button class="btn" data-move="right" aria-label="Walk right">▶</button>
+    <button class="btn" data-action="jump" aria-label="Jump">⬆</button>
+  </div>
+  <div id="actions">
+    <button class="btn" style="background:#ff69b4" onclick="setBlock('pink')">💖 PINK</button>
+    <button class="btn" style="background:#5cb531" onclick="setBlock('grass')">🌿 GRASS</button>
+    <button class="btn" style="background:#8b4513" onclick="setBlock('wood')">🪵 WOOD</button>
+    <button class="btn" style="background:#777" onclick="setBlock('stone')">🪨 STONE</button>
+    <button class="btn" style="background:#00aaca" onclick="setBlock('diamond')">💎 DIAMOND</button>
+    <button class="btn" style="background:#d94b91" onclick="buildMode=true;message('Pindutin ang lupa para mag-build gamit ang hammer!')">🔨 BUILD</button>
+    <button class="btn" style="background:#8b5a2b" onclick="interact()">E: SIBAK</button>
+  </div>
 </div>
-</div>
+<p id="help">A/D o ◀ ▶ = lakad | W/⬆ = talon | E = sibak ng kalapit na puno | 🔨 BUILD o Space = mag-build | Click ang block = pukpok/mina<br>Malawak ang mundo—maglakad pakaliwa o pakanan para mag-explore. May chicken, dog, at cat!</p>
+<div id="status" role="status" aria-live="polite"></div>
 <script>
-const c=document.getElementById('game'),ctx=c.getContext('2d');
-let wood=5,stone=5,diamond=0,selected='pink',isNight=false,dayTime=0,hammerSwing=0;
-let player={x:280,y:200,w:32,h:48};
-let keys={},moveDir=0,moveY=0,angle=0;
-let blocks=[];
-for(let x=0;x<20;x++){for(let y=0;y<3;y++) blocks.push({x:x*30,y:290+y*30,w:30,h:30,type:y==0?'grass':'dirt'})}
-blocks.push({x:90,y:260,w:30,h:30,type:'wood'});blocks.push({x:90,y:230,w:30,h:30,type:'leaf'});
-blocks.push({x:460,y:260,w:30,h:30,type:'diamond'});blocks.push({x:490,y:260,w:30,h:30,type:'diamond'});
-let animals=[{x:180,y:260,type:'pig'},{x:420,y:260,type:'sheep'}];
-function setBlock(t){selected=t;document.getElementById('cur').innerText=t}
-function drawBlock(b){
-  if(b.type=='grass'){ctx.fillStyle='#5cb531';ctx.fillRect(b.x,b.y,30,30);ctx.fillStyle='#8B4513';ctx.fillRect(b.x,b.y+20,30,10);}
-  else if(b.type=='pink'){ctx.fillStyle='#ff69b4';ctx.fillRect(b.x,b.y,30,30);ctx.fillStyle='#ff9ecf';ctx.fillRect(b.x+5,b.y+5,10,10);ctx.fillStyle='#fff';ctx.fillRect(b.x+18,b.y+18,6,6);}
-  else if(b.type=='dirt'){ctx.fillStyle='#8B4513';ctx.fillRect(b.x,b.y,30,30);ctx.fillStyle='#5d2f0f';ctx.fillRect(b.x+5,b.y+5,8,8);}
-  else if(b.type=='wood'){ctx.fillStyle='#8B4513';ctx.fillRect(b.x,b.y,30,30);ctx.fillStyle='#5d2f0f';ctx.fillRect(b.x+5,b.y,4,30);}
-  else if(b.type=='leaf'){ctx.fillStyle='#1e8e2e';ctx.fillRect(b.x,b.y,30,30);ctx.fillStyle='#2ecc71';ctx.fillRect(b.x+3,b.y+3,10,10);}
-  else if(b.type=='diamond'){ctx.fillStyle='#00e5ff';ctx.fillRect(b.x,b.y,30,30);ctx.fillStyle='#fff';ctx.fillRect(b.x+10,b.y+10,10,10);ctx.fillStyle='#0099ff';ctx.fillRect(b.x+5,b.y+5,5,5);}
-  ctx.strokeStyle='rgba(0,0,0,0.3)';ctx.strokeRect(b.x,b.y,30,30);
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=canvas.width,H=canvas.height,TILE=32,WORLD=3200,GROUND=448;
+let wood=5,stone=5,diamond=0,selected='pink',isNight=false,dayTime=0,hammerSwing=0,buildMode=false,cameraX=0;
+const player={x:150,y:GROUND-54,w:32,h:54,vx:0,vy:0,face:1,onGround:false,walk:0};
+const keys={};
+const blocks=[];
+// A broad, continuous landscape gives plenty of room to explore and build.
+for(let x=0;x<WORLD/TILE;x++){
+  const top=GROUND+(x>29&&x<36?32:0);
+  blocks.push({x:x*TILE,y:top,w:TILE,h:TILE,type:'grass',ground:true});
+  for(let row=1;row<4;row++)blocks.push({x:x*TILE,y:top+row*TILE,w:TILE,h:TILE,type:'dirt',ground:true});
 }
+const trees=[{x:430,y:GROUND-96},{x:1040,y:GROUND-96},{x:1860,y:GROUND-96},{x:2680,y:GROUND-96}];
+const animals=[
+ {x:330,y:GROUND-25,type:'chicken',color:'#fff4d6',dir:1,step:0},
+ {x:720,y:GROUND-30,type:'dog',color:'#bd8551',dir:-1,step:0},
+ {x:1280,y:GROUND-26,type:'cat',color:'#b8b8c5',dir:1,step:0},
+ {x:2200,y:GROUND-25,type:'chicken',color:'#fff4d6',dir:-1,step:0},
+ {x:2860,y:GROUND-30,type:'dog',color:'#bd8551',dir:1,step:0}
+];
+function message(text){document.getElementById('status').textContent=text;clearTimeout(message.timer);message.timer=setTimeout(()=>document.getElementById('status').textContent='',2400)}
+function setBlock(type){selected=type;document.getElementById('cur').textContent=type[0].toUpperCase()+type.slice(1)}
+function updateHud(){document.getElementById('wood').textContent=wood;document.getElementById('stone').textContent=stone;document.getElementById('diamond').textContent=diamond}
+function drawBlock(b){
+  const colors={pink:'#ff69b4',grass:'#5cb531',dirt:'#8b4513',wood:'#9b6536',stone:'#777f89',diamond:'#00cbe8'};
+  ctx.fillStyle=colors[b.type]||'#ff69b4';ctx.fillRect(b.x,b.y,TILE,TILE);
+  if(b.type==='grass'){ctx.fillStyle='#78d34a';ctx.fillRect(b.x,b.y,TILE,7);ctx.fillStyle='#8b4513';ctx.fillRect(b.x,b.y+8,TILE,TILE-8)}
+  if(b.type==='dirt'||b.type==='stone'||b.type==='wood'){ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(b.x+5,b.y+7,7,6);ctx.fillRect(b.x+20,b.y+21,6,5)}
+  if(b.type==='pink'){ctx.fillStyle='#ffacd2';ctx.fillRect(b.x+5,b.y+5,9,9);ctx.fillStyle='#fff';ctx.fillRect(b.x+20,b.y+20,5,5)}
+  if(b.type==='diamond'){ctx.fillStyle='#fff';ctx.fillRect(b.x+10,b.y+9,11,11);ctx.fillStyle='#008fba';ctx.fillRect(b.x+5,b.y+22,7,5)}
+  ctx.strokeStyle='rgba(0,0,0,.25)';ctx.strokeRect(b.x,b.y,TILE,TILE)
+}
+function drawTree(t){
+  ctx.fillStyle='#80502b';ctx.fillRect(t.x+34,t.y+48,24,GROUND-(t.y+48));
+  ctx.fillStyle='#1e8e42';ctx.fillRect(t.x+8,t.y+14,76,58);ctx.fillRect(t.x,t.y+34,92,42);
+  ctx.fillStyle='#39b957';ctx.fillRect(t.x+18,t.y+20,22,18);ctx.fillRect(t.x+57,t.y+41,18,16);
+  ctx.strokeStyle='rgba(0,0,0,.25)';ctx.strokeRect(t.x+8,t.y+14,76,58)
+}
+function pixel(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function drawGirl(){
-  let x=player.x,y=player.y;
-  // PAA + SHOES PINK
-  ctx.fillStyle='#ffdbac';ctx.fillRect(x+4,y+38,8,10);ctx.fillRect(x+20,y+38,8,10);
-  ctx.fillStyle='#ff1493';ctx.fillRect(x+2,y+44,12,8);ctx.fillRect(x+18,y+44,12,8);
-  ctx.fillStyle='#fff';ctx.fillRect(x+2,y+50,12,3);ctx.fillRect(x+18,y+50,12,3);
-  // PINK SKIRT
-  ctx.fillStyle='#ff69b4';ctx.fillRect(x,y+28,32,12);ctx.fillStyle='#ff9ecf';ctx.fillRect(x+4,y+28,4,12);ctx.fillRect(x+12,y+28,4,12);ctx.fillRect(x+20,y+28,4,12);
-  // PINK POLO - LOOK FORWARD
-  ctx.fillStyle='#ff69b4';ctx.fillRect(x,y+12,32,18);ctx.fillStyle='#fff';ctx.fillRect(x+2,y+12,4,16);ctx.fillRect(x+26,y+12,4,16);
-  ctx.fillStyle='white';ctx.font='bold 5px Arial';ctx.fillText('LOOK',x+9,y+20);ctx.fillText('FORWARD',x+6,y+26);
-  // BACKPACK PINK
-  ctx.fillStyle='#ff1493';ctx.fillRect(x-6,y+14,6,16);
-  // ULO + BUHOK BROWN VOXEL
-  ctx.fillStyle='#4a2f14';ctx.fillRect(x-2,y-12,36,14);
-  ctx.fillRect(x-2,y,6,14);ctx.fillRect(x+28,y,6,14);
-  ctx.fillStyle='#ffdbac';ctx.fillRect(x+2,y-2,28,14);
-  // VISOR PINK + SALAMIN
-  ctx.fillStyle='#ff9ecf';ctx.fillRect(x-2,y-8,36,6);ctx.fillRect(x+2,y-12,36,5);
-  ctx.fillStyle='#ff1493';ctx.font='bold 6px Arial';ctx.fillText('B&C',x+14,y-7);
-  ctx.strokeStyle='#4a2f14';ctx.lineWidth=2;ctx.strokeRect(x+4,y,10,8);ctx.strokeRect(x+18,y,10,8);
-  ctx.fillStyle='#000';ctx.fillRect(x+7,y+3,4,2);ctx.fillRect(x+21,y+3,4,2);
-  ctx.fillStyle='#ff4d4d';ctx.fillRect(x+12,y+8,8,4);
-  // HAMMER NA PINK + GRAY - PANG MINICRAFT!
-  ctx.save();ctx.translate(x+36,y+18);ctx.rotate(hammerSwing);
-  ctx.fillStyle='#8B4513';ctx.fillRect(-2,0,6,22); // hawakan kahoy
-  ctx.fillStyle='#ff69b4';ctx.fillRect(-12,-14,28,14); // ulo ng hammer pink
-  ctx.fillStyle='#9aa5ad';ctx.fillRect(-12,-14,6,14); // metal sa kaliwa
-  ctx.fillStyle='#fff';ctx.font='bold 7px Arial';ctx.fillText('🔨',-5,-4);
+  const {x,y,walk,face}=player;const step=player.onGround&&Math.abs(player.vx)>0.2?Math.sin(walk)*3:0;
+  ctx.save();if(face<0){ctx.translate(x*2+player.w,0);ctx.scale(-1,1)}
+  // Hair, face, pink visor and shirt; legs animate opposite each other while walking.
+  pixel(x+4,y+2,24,17,'#4a2f14');pixel(x+2,y+8,6,19,'#4a2f14');pixel(x+24,y+8,6,19,'#4a2f14');
+  pixel(x+5,y+7,22,17,'#ffdbac');pixel(x+2,y+3,28,5,'#ff9ecf');pixel(x+8,y+13,4,3,'#222');pixel(x+20,y+13,4,3,'#222');pixel(x+13,y+19,7,3,'#e56b6b');
+  pixel(x+2,y+26,28,16,'#ff69b4');pixel(x+5,y+29,4,11,'#fff');pixel(x+23,y+29,4,11,'#fff');
+  pixel(x+3,y+41,10,7,'#ffdbac');pixel(x+19,y+41,10,7,'#ffdbac');
+  pixel(x+4,y+47+step,9,7,'#ff1493');pixel(x+19,y+47-step,9,7,'#ff1493');pixel(x+3,y+52+step,11,3,'#fff');pixel(x+18,y+52-step,11,3,'#fff');
+  pixel(x-3,y+28,5,14,'#ff1493');
+  ctx.save();ctx.translate(x+31,y+30);ctx.rotate(hammerSwing);pixel(-1,1,5,22,'#80502b');pixel(-10,-9,24,12,'#ff69b4');pixel(-10,-9,6,12,'#9aa5ad');ctx.restore();
   ctx.restore();
-  if(hammerSwing!=0){ctx.fillStyle='#ffeb3b';ctx.font='bold 14px Arial';ctx.fillText('PUK!',x+38,y-5);}
+}
+function drawAnimal(a){
+  const x=a.x,y=a.y,flip=a.dir<0;ctx.save();if(flip){ctx.translate(2*x+36,0);ctx.scale(-1,1)}
+  if(a.type==='chicken'){
+    pixel(x+7,y+6,21,15,'#fff4d6');pixel(x+24,y+3,11,11,'#fff4d6');pixel(x+30,y+7,3,3,'#222');pixel(x+34,y+9,6,4,'#ff9b35');pixel(x+27,y,5,5,'#e84848');pixel(x+11,y+20,3,7,'#df9b32');pixel(x+23,y+20,3,7,'#df9b32');
+  }else{
+    pixel(x+3,y+8,27,17,a.color);pixel(x+23,y+3,13,16,a.color);pixel(x+23,y,6,9,a.color);pixel(x+32,y,6,9,a.color);pixel(x+32,y+8,3,3,'#222');
+    if(a.type==='dog'){pixel(x+31,y+13,9,6,'#e8c99e');pixel(x+2,y+9,6,12,'#80502b')}
+    else{pixel(x+24,y+2,4,5,'#e996a8');pixel(x+33,y+2,4,5,'#e996a8');pixel(x+33,y+15,3,2,'#e77991')}
+    pixel(x+7,y+23,5,7,a.color);pixel(x+23,y+23,5,7,a.color);
+  }
+  ctx.restore()
 }
 function draw(){
-  ctx.fillStyle=isNight?'#0b1026':'#87CEEB';ctx.fillRect(0,0,600,400);
-  ctx.fillStyle=isNight?'#ddd':'#ffeb3b';ctx.beginPath();ctx.arc(530,55,26,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='white';ctx.fillRect(70,35,80,18);ctx.fillRect(220,60,110,18);
-  blocks.forEach(drawBlock);
-  animals.forEach(a=>{if(a.type=='pig'){ctx.fillStyle='#ffb3c1';ctx.fillRect(a.x,a.y,36,22);ctx.fillStyle='#ff8fa3';ctx.fillRect(a.x+28,a.y+5,10,10);ctx.fillStyle='#000';ctx.fillRect(a.x+30,a.y+7,3,3);}else{ctx.fillStyle='#fff';ctx.fillRect(a.x,a.y,36,22);ctx.fillStyle='#ffb3c1';ctx.fillRect(a.x+28,a.y+5,10,10);}});
-  drawGirl();
+  ctx.fillStyle=isNight?'#101b38':'#87ceeb';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=isNight?'#f0f0d0':'#ffeb3b';ctx.beginPath();ctx.arc(isNight?820:830,70,27,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=isNight?'#d9e3f4':'#fff';ctx.fillRect(95-cameraX*.12,72,80,17);ctx.fillRect(290-cameraX*.12,105,110,17);ctx.fillRect(640-cameraX*.12,65,90,17);
+  ctx.save();ctx.translate(-cameraX,0);
+  // Distant green hills
+  ctx.fillStyle=isNight?'#243c48':'#75c879';for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(i*480+180,GROUND+18,180,Math.PI,0);ctx.fill()}
+  blocks.forEach(b=>{if(b.x-cameraX>-TILE&&b.x-cameraX<W+TILE)drawBlock(b)});
+  trees.forEach(t=>drawTree(t));animals.forEach(drawAnimal);drawGirl();
+  if(buildMode){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(Math.floor((player.x+player.w/2)/TILE)*TILE,GROUND-TILE,TILE,TILE);ctx.setLineDash([])}
+  ctx.restore();
+  if(hammerSwing>0){ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.fillText('POK!',Math.min(W-55,player.x-cameraX+45),player.y-8)}
 }
-function build(){let bx=Math.floor((player.x+16)/30)*30,by=Math.floor(player.y/30)*30;if(!blocks.find(b=>b.x==bx&&b.y==by))blocks.push({x:bx,y:by,w:30,h:30,type:selected})}
+function nearbyTree(){return trees.find(t=>Math.abs((t.x+46)-(player.x+player.w/2))<92)}
+function interact(){
+  const tree=nearbyTree();hammerSwing=-0.75;
+  if(tree){trees.splice(trees.indexOf(tree),1);wood+=3;updateHud();message('Nasibak ang puno! +3 wood 🌳')}
+  else message('Lumapit sa puno at pindutin ang E para magsibak.')
+}
+function placeBlock(worldX,worldY){
+  const bx=Math.floor(worldX/TILE)*TILE,by=Math.floor(worldY/TILE)*TILE;
+  if(by>=GROUND||by<0||bx<0||bx>=WORLD){message('Pumili ng bakanteng puwesto sa itaas ng lupa.');return}
+  if(blocks.some(b=>!b.ground&&b.x===bx&&b.y===by)){message('May block na rito!');return}
+  const overlapsPlayer=bx<player.x+player.w&&bx+TILE>player.x&&by<player.y+player.h&&by+TILE>player.y;
+  if(overlapsPlayer){message('Hindi puwedeng mag-build sa kinatatayuan mo.');return}
+  if(selected==='wood'&&wood<=0||selected==='stone'&&stone<=0||selected==='diamond'&&diamond<=0){message('Kulang ang resources para sa block na ito.');return}
+  if(selected==='wood')wood--;if(selected==='stone')stone--;if(selected==='diamond')diamond--;
+  blocks.push({x:bx,y:by,w:TILE,h:TILE,type:selected});updateHud();hammerSwing=-0.65;message('Nakapag-build ka ng '+selected+' block!');
+}
+function mineAt(worldX,worldY){
+  let idx=blocks.findIndex(b=>!b.ground&&worldX>=b.x&&worldX<b.x+TILE&&worldY>=b.y&&worldY<b.y+TILE);
+  if(idx<0){const t=trees.find(t=>worldX>=t.x&&worldX<t.x+92&&worldY>=t.y&&worldY<GROUND);if(t){trees.splice(trees.indexOf(t),1);wood+=3;updateHud();message('Pukpok! +3 wood');return}return}
+  const b=blocks[idx];blocks.splice(idx,1);if(b.type==='wood')wood++;if(b.type==='stone')stone++;if(b.type==='diamond')diamond++;updateHud();hammerSwing=-0.8;message('Nakuha ang '+b.type+' block!');
+}
+function jump(){if(player.onGround){player.vy=-10;player.onGround=false}}
 function update(){
-  dayTime++;if(dayTime>900){isNight=!isNight;dayTime=0;document.getElementById('time').innerText=isNight?'🌙 NIGHT':'☀️ DAY';}
-  if(hammerSwing>0)hammerSwing-=0.05; if(hammerSwing<0)hammerSwing=0;
-  let dx=0,dy=0;if(keys['a'])dx=-3;if(keys['d'])dx=3;if(keys['w'])dy=-3;if(keys['s'])dy=3;dx+=moveDir*3;dy+=moveY*3;player.x+=dx;player.y+=dy;
-  player.x=Math.max(0,Math.min(568,player.x));player.y=Math.max(0,Math.min(352,player.y));
-  draw();requestAnimationFrame(update);
+  dayTime++;if(dayTime>1200){isNight=!isNight;dayTime=0;document.getElementById('time').textContent=isNight?'🌙 NIGHT':'☀️ DAY'}
+  const left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright;player.vx=(right?1:0)-(left?1:0);player.vx*=3.2;
+  if(player.vx)player.face=Math.sign(player.vx);player.x=Math.max(0,Math.min(WORLD-player.w,player.x+player.vx));
+  if(Math.abs(player.vx)>0)player.walk+=0.18;
+  const oldBottom=player.y+player.h;player.vy=Math.min(player.vy+0.48,12);player.y+=player.vy;player.onGround=false;
+  let landing=GROUND;
+  const feetX1=player.x+4,feetX2=player.x+player.w-4;
+  for(const b of blocks){if(feetX2>b.x&&feetX1<b.x+TILE&&oldBottom<=b.y+3&&player.y+player.h>=b.y&&b.y<landing)landing=b.y}
+  if(player.y+player.h>=landing){player.y=landing-player.h;player.vy=0;player.onGround=true}
+  animals.forEach(a=>{a.step+=0.04;if(Math.random()<0.004)a.dir*=-1;a.x+=a.dir*0.35;if(a.x<20||a.x>WORLD-60)a.dir*=-1});
+  hammerSwing*=0.78;if(Math.abs(hammerSwing)<0.02)hammerSwing=0;
+  cameraX=Math.max(0,Math.min(WORLD-W,player.x+player.w/2-W/2));
+  draw();requestAnimationFrame(update)
 }
-document.addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if(k=='e')build();if(k==' ')hammerSwing=0.6;});
-document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const wrap=document.getElementById('wheelWrap'),wheel=document.getElementById('wheel');let dragging=false,sx=0,sy=0;
-wrap.addEventListener('touchstart',e=>{dragging=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;});
-wrap.addEventListener('touchmove',e=>{if(!dragging)return;let dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;moveDir=dx>10?1:dx<-10?-1:0;moveY=dy>10?1:dy<-10?-1:0;angle+=moveDir*8;wheel.style.transform=`rotate(${angle}deg)`;wheel.style.left=(20+Math.max(-15,Math.min(15,dx/2)))+'px';wheel.style.top=(20+Math.max(-15,Math.min(15,dy/2)))+'px';});
-wrap.addEventListener('touchend',()=>{dragging=false;moveDir=0;moveY=0;wheel.style.left='20px';wheel.style.top='20px';});
-c.addEventListener('click',e=>{
-  hammerSwing=0.6; // PUKPOK!
-  let r=c.getBoundingClientRect();let mx=e.clientX-r.left,my=e.clientY-r.top;
-  let idx=blocks.findIndex(b=>mx>b.x&&mx<b.x+30&&my>b.y&&my<b.y+30);if(idx>=0){let t=blocks[idx].type;if(t=='wood')wood++;if(t=='stone')stone++;if(t=='diamond')diamond++;document.getElementById('wood').innerText=wood;document.getElementById('stone').innerText=stone;document.getElementById('diamond').innerText=diamond;blocks.splice(idx,1);}
+function pointFromEvent(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width+cameraX,y:(e.clientY-r.top)*H/r.height}}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=pointFromEvent(e);if(buildMode){placeBlock(p.x,p.y);buildMode=false}else{hammerSwing=-0.8;mineAt(p.x,p.y)}});
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e'&&!e.repeat)interact();if((k===' '||k==='b')&&!e.repeat){buildMode=true;message('Pindutin ang bakanteng puwesto para mag-build.')}if(k==='w'||k==='arrowup')jump()});
+document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+document.querySelectorAll('[data-move]').forEach(button=>{
+  const dir=button.dataset.move==='left'?'a':'d';button.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;button.setPointerCapture(e.pointerId)});
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,()=>keys[dir]=false)
 });
-update();
+document.querySelector('[data-action="jump"]').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+updateHud();update();
 </script>
 </body>
 </html>
